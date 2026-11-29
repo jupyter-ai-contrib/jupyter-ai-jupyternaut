@@ -1,7 +1,10 @@
 """Tools that provide code execution features"""
 
 import asyncio
+import contextlib
+import os
 import shlex
+import signal
 from typing import Optional
 
 
@@ -20,6 +23,9 @@ async def bash(command: str, timeout: Optional[int] = None) -> str:
         *shlex.split(command),
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
+        # Own process group, so that stopping the command also stops the
+        # processes it started (ignored on Windows).
+        start_new_session=True,
     )
 
     try:
@@ -34,8 +40,28 @@ async def bash(command: str, timeout: Optional[int] = None) -> str:
 
         return output if output else "Command executed successfully with no output."
     except asyncio.TimeoutError:
-        proc.kill()
+        _kill_process_group(proc)
         return f"Command timed out after {timeout} seconds"
+    except asyncio.CancelledError:
+        # The user stopped the response: stop the command and the processes it
+        # started, which would otherwise keep running and keep its output open.
+        _kill_process_group(proc)
+        # A process that left the group (e.g. a daemon) can keep the output open;
+        # don't let it hold up the stop.
+        with contextlib.suppress(asyncio.TimeoutError):
+            await asyncio.wait_for(proc.wait(), 2)
+        raise
+
+
+def _kill_process_group(proc: asyncio.subprocess.Process) -> None:
+    """Kills the process group of `proc` where there are process groups, else `proc`."""
+    try:
+        if hasattr(os, "killpg"):
+            os.killpg(proc.pid, signal.SIGKILL)
+        else:
+            proc.kill()
+    except ProcessLookupError:
+        pass  # It has already exited.
 
 
 toolkit = [bash]
