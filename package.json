@@ -1,6 +1,6 @@
 {
     "name": "@jupyter-ai/jupyternaut",
-    "version": "0.0.11",
+    "version": "0.1.0",
     "description": "Package providing Jupyternaut, a custom AI persona in Jupyter AI.",
     "keywords": [
         "jupyter",
@@ -60,8 +60,9 @@
     "dependencies": {
         "@emotion/react": "^11.10.5",
         "@emotion/styled": "^11.10.5",
+        "@jupyter-ai/persona-manager": "^0.1.0-rc1",
         "@jupyter-notebook/application": "^7.2.0",
-        "@jupyter/chat": "^0.17.0",
+        "@jupyter/chat": "^0.23.0-alpha.4",
         "@jupyterlab/application": "^4.2.0",
         "@jupyterlab/completer": "^4.2.0",
         "@jupyterlab/coreutils": "^6.2.0",
@@ -97,6 +98,11 @@
         "typescript": "~5.8.0",
         "yjs": "^13.5.0"
     },
+    "resolutions": {
+        "@jupyterlab/application": "^4.4.9",
+        "@jupyterlab/docregistry": "^4.4.9",
+        "webpack": "5.102.0"
+    },
     "sideEffects": [
         "style/*.css",
         "style/index.js"
@@ -118,6 +124,10 @@
         },
         "sharedPackages": {
             "@jupyter/chat": {
+                "singleton": true,
+                "bundled": false
+            },
+            "@jupyter-ai/persona-manager": {
                 "singleton": true,
                 "bundled": false
             }

@@ -2,6 +2,125 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## 0.1.0
+
+([Full Changelog](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/compare/v0.1.0rc0...a8258dd22b905427859a3c19679080c0dc048390))
+
+### Bugs fixed
+
+- Fix bug in magics use of jupyternaut persona [#117](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/117) ([@srdas](https://github.com/srdas), [@dlqqq](https://github.com/dlqqq))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/graphs/contributors?from=2026-09-02&to=2026-09-21&type=c))
+
+@dlqqq ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Adlqqq+updated%3A2026-09-02..2026-09-21&type=Issues)) | @srdas ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Asrdas+updated%3A2026-09-02..2026-09-21&type=Issues))
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
+## 0.1.0rc0
+
+([Full Changelog](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/compare/v0.1.0b1...a98ca9a396d0cc30e4b781f34a132dcd3b89c295))
+
+### Enhancements made
+
+- Support Jupyter AI v3.2 [#111](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/111) ([@brichet](https://github.com/brichet), [@dlqqq](https://github.com/dlqqq))
+
+### Bugs fixed
+
+- Fix the tools when mcp servers are not available [#110](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/110) ([@brichet](https://github.com/brichet), [@dlqqq](https://github.com/dlqqq))
+
+### Maintenance and upkeep improvements
+
+- Require Python >=3.11 and `jupyter-ai-litellm>=0.1.0` [#113](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/113) ([@dlqqq](https://github.com/dlqqq))
+
+### Other merged PRs
+
+- Bump the npm-security-updates group across 1 directory with 3 updates [#114](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/114) ([@dlqqq](https://github.com/dlqqq))
+- Bump fast-uri from 3.1.5 to 3.1.7 in /ui-tests [#112](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/112) ([@dlqqq](https://github.com/dlqqq))
+- Bump the npm-security-updates group across 1 directory with 7 updates [#109](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/109) ([@dlqqq](https://github.com/dlqqq))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/graphs/contributors?from=2026-08-13&to=2026-09-02&type=c))
+
+@brichet ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Abrichet+updated%3A2026-08-13..2026-09-02&type=Issues)) | @dlqqq ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Adlqqq+updated%3A2026-08-13..2026-09-02&type=Issues))
+
+## 0.1.0b1
+
+([Full Changelog](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/compare/v0.1.0b0...9a26d9c393434423e27c0bcec9d2f7249d6c81c1))
+
+### Maintenance and upkeep improvements
+
+- Update langchain-mcp-adapter version [#108](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/108) ([@srdas](https://github.com/srdas))
+- Replaced `litellm` plumbing with `langchain-litellm` in `jupyternaut` [#101](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/101) ([@srdas](https://github.com/srdas), [@dlqqq](https://github.com/dlqqq))
+
+### Other merged PRs
+
+- Bump postcss from 8.5.19 to 8.5.26 in /ui-tests [#107](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/107) ([@srdas](https://github.com/srdas))
+- Bump nanoid from 3.3.16 to 3.3.18 in /ui-tests [#106](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/106) ([@srdas](https://github.com/srdas))
+- Bump dompurify from 3.4.12 to 3.4.13 in /ui-tests [#105](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/105) ([@srdas](https://github.com/srdas))
+- Bump mermaid from 11.16.0 to 11.16.1 in /ui-tests [#104](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/104) ([@srdas](https://github.com/srdas))
+- Bump fast-uri from 3.1.4 to 3.1.5 in /ui-tests [#103](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/103) ([@srdas](https://github.com/srdas))
+- Bump undici from 8.7.0 to 8.10.0 in /ui-tests [#102](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/102) ([@srdas](https://github.com/srdas))
+- Bump tar from 7.5.20 to 7.5.22 in /ui-tests [#100](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/100) ([@srdas](https://github.com/srdas))
+- Bump lodash-es from 4.17.21 to 4.18.1 in the npm-security-updates group across 1 directory [#93](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/93) ([@srdas](https://github.com/srdas))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/graphs/contributors?from=2026-07-22&to=2026-08-13&type=c))
+
+@dlqqq ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Adlqqq+updated%3A2026-07-22..2026-08-13&type=Issues)) | @srdas ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Asrdas+updated%3A2026-07-22..2026-08-13&type=Issues))
+
+## 0.1.0b0
+
+([Full Changelog](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/compare/v0.0.11...4a38e44e744dbea42c723f2ac8cf0357ac41627b))
+
+### Enhancements made
+
+- Migrate Jupyternaut onto the persona-manager model API [#70](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/70) ([@dlqqq](https://github.com/dlqqq), [@srdas](https://github.com/srdas))
+- use v3 call and output reasoning tags [#58](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/58) ([@joequant](https://github.com/joequant), [@dlqqq](https://github.com/dlqqq))
+- Add support for MCP servers [#50](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/50) ([@brichet](https://github.com/brichet), [@dlqqq](https://github.com/dlqqq))
+
+### Bugs fixed
+
+- add tools to empty list [#90](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/90) ([@joequant](https://github.com/joequant), [@dlqqq](https://github.com/dlqqq))
+- increase default for num_ctx for ollama models [#60](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/60) ([@joequant](https://github.com/joequant), [@dlqqq](https://github.com/dlqqq))
+- Use async shutdown method in JupyternautPersona [#57](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/57) ([@brichet](https://github.com/brichet), [@dlqqq](https://github.com/dlqqq))
+
+### Maintenance and upkeep improvements
+
+- Remove Dependabot lockfile workflow [#92](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/92) ([@dlqqq](https://github.com/dlqqq))
+- Gate lockfile workflow on PR author, not github.actor [#88](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/88) ([@dlqqq](https://github.com/dlqqq))
+- Fix Dependabot lockfile workflow: gate on env, not secrets context [#86](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/86) ([@dlqqq](https://github.com/dlqqq))
+- Auto-regenerate yarn.lock on Dependabot PRs [#84](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/84) ([@dlqqq](https://github.com/dlqqq))
+- Make some dependencies optional [#56](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/56) ([@jtpio](https://github.com/jtpio), [@dlqqq](https://github.com/dlqqq), [@srdas](https://github.com/srdas))
+
+### Other merged PRs
+
+- Bump the npm-security-updates group across 1 directory with 20 updates [#87](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/87) ([@dlqqq](https://github.com/dlqqq))
+- Bump fast-uri from 3.1.3 to 3.1.4 in /ui-tests [#85](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/85) ([@dlqqq](https://github.com/dlqqq))
+- Make Dependabot config security-only [#83](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/83) ([@dlqqq](https://github.com/dlqqq))
+- Group Dependabot npm updates into a single PR [#81](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/pull/81) ([@dlqqq](https://github.com/dlqqq))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/graphs/contributors?from=2026-03-24&to=2026-07-22&type=c))
+
+@brichet ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Abrichet+updated%3A2026-03-24..2026-07-22&type=Issues)) | @dlqqq ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Adlqqq+updated%3A2026-03-24..2026-07-22&type=Issues)) | @joequant ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Ajoequant+updated%3A2026-03-24..2026-07-22&type=Issues)) | @jtpio ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Ajtpio+updated%3A2026-03-24..2026-07-22&type=Issues)) | @srdas ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Asrdas+updated%3A2026-03-24..2026-07-22&type=Issues))
+
 ## 0.0.11
 
 ([Full Changelog](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/compare/v0.0.10...fafb1c3f1072bfe6b524e6535ca87e705f45da9b))
@@ -22,8 +141,6 @@ See [our definition of contributors](https://github-activity.readthedocs.io/en/l
 ([GitHub contributors page for this release](https://github.com/jupyter-ai-contrib/jupyter-ai-jupyternaut/graphs/contributors?from=2026-03-02&to=2026-03-24&type=c))
 
 @3coins ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3A3coins+updated%3A2026-03-02..2026-03-24&type=Issues)) | @dlqqq ([activity](https://github.com/search?q=repo%3Ajupyter-ai-contrib%2Fjupyter-ai-jupyternaut+involves%3Adlqqq+updated%3A2026-03-02..2026-03-24&type=Issues))
-
-<!-- <END NEW CHANGELOG ENTRY> -->
 
 ## 0.0.10
 
