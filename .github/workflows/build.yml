@@ -16,13 +16,13 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Base Setup
         uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
 
       - name: Install dependencies
-        run: python -m pip install -U "jupyterlab>=4.0.0,<5"
+        run: python -m pip install -U "jupyterlab>=4.6.0,<5"
 
       - name: Lint the extension
         run: |
@@ -47,6 +47,12 @@ jobs:
           jupyter labextension list
           jupyter labextension list 2>&1 | grep -ie "@jupyter-ai/jupyternaut.*OK"
         # python -m jupyterlab.browser_check
+
+      - name: Check that all endpoints are authenticated
+        run: |
+          set -eux
+          python .github/scripts/check_auth.py
+
       - name: Package the extension
         run: |
           set -eux
@@ -56,23 +62,30 @@ jobs:
           pip uninstall -y "jupyter_ai_jupyternaut" jupyterlab
 
       - name: Upload extension packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: extension-artifacts
           path: dist/jupyter_ai_jupyternaut*
           if-no-files-found: error
 
   test_isolated:
+    name: Test isolated (Python ${{ matrix.python-version }})
     needs: build
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lowest and the highest supported versions
+        python-version: ['3.11', '3.15']
+
     steps:
       - name: Install Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python-version }}
           architecture: 'x64'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: extension-artifacts
       - name: Install and Test
@@ -82,7 +95,7 @@ jobs:
           sudo rm -rf $(which node)
           sudo rm -rf $(which node)
 
-          pip install "jupyterlab>=4.0.0,<5" jupyter_ai_jupyternaut*.whl
+          pip install "jupyterlab>=4.6.0,<5" jupyter_ai_jupyternaut*.whl
 
 
           jupyter server extension list
@@ -102,20 +115,20 @@ jobs:
 
   #   steps:
   #   - name: Checkout
-  #     uses: actions/checkout@v4
+  #     uses: actions/checkout@v7
 
   #   - name: Base Setup
   #     uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
 
   #   - name: Download extension package
-  #     uses: actions/download-artifact@v4
+  #     uses: actions/download-artifact@v8
   #     with:
   #       name: extension-artifacts
 
   #   - name: Install the extension
   #     run: |
   #       set -eux
-  #       python -m pip install "jupyterlab>=4.0.0,<5" jupyter_ai_jupyternaut*.whl
+  #       python -m pip install "jupyterlab>=4.6.0,<5" jupyter_ai_jupyternaut*.whl
 
   #   - name: Install dependencies
   #     working-directory: ui-tests
@@ -145,7 +158,7 @@ jobs:
 
   #   - name: Upload Playwright Test report
   #     if: always()
-  #     uses: actions/upload-artifact@v4
+  #     uses: actions/upload-artifact@v7
   #     with:
   #       name: jupyter_ai_jupyternaut-playwright-tests
   #       path: |
@@ -157,6 +170,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
       - uses: jupyterlab/maintainer-tools/.github/actions/check-links@v1
