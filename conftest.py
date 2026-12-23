@@ -16,7 +16,14 @@ pytest_plugins = ("pytest_jupyter.jupyter_server", )
 
 @pytest.fixture
 def jp_server_config(jp_server_config, tmp_path):
-    return Config({"ServerApp": {"jpserver_extensions": {"jupyter_ai_jupyternaut": True}}, "ContentsManager": {"root_dir": str(tmp_path)}})
+    return Config({
+        "ServerApp": {
+            "jpserver_extensions": {"jupyter_ai_jupyternaut": True},
+            # Test against a server which requires authentication on all endpoints
+            "allow_unauthenticated_access": False,
+        },
+        "ContentsManager": {"root_dir": str(tmp_path)},
+    })
 
 
 class MockJupyternautExtension(LoggingConfigurable):
