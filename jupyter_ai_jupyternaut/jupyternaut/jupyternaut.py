@@ -1,3 +1,4 @@
+import asyncio
 import os
 from typing import Any
 
@@ -13,7 +14,7 @@ from jupyter_core.paths import jupyter_data_dir
 from jupyterlab_chat.models import Message
 from langchain.agents import create_agent
 from langchain.agents.middleware import wrap_tool_call
-from langchain.messages import ToolMessage
+from langchain.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_mcp_adapters.sessions import (
   Connection,
@@ -104,6 +105,9 @@ class JupyternautPersona(BasePersona):
     """
     The Jupyternaut persona, the main persona provided by Jupyter AI.
     """
+
+    # The task running the current reply, if any (see `cancel_response()`).
+    _reply_task: asyncio.Task | None = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -384,16 +388,43 @@ class JupyternautPersona(BasePersona):
             )
             return
 
+        # Run the reply in its own task, so that `cancel_response()` can stop it
+        # wherever it is: waiting for the model, streaming text or running a tool.
+        self._reply_task = asyncio.create_task(
+            self._reply(message, model_id, model_args)
+        )
+        try:
+            await self._reply_task
+        except asyncio.CancelledError:
+            # A reply stopped by `cancel_response()` or `shutdown()` ends normally.
+            # Anything else cancelling this task propagates.
+            if asyncio.current_task().cancelling():
+                raise
+        finally:
+            self._reply_task = None
+
+    async def cancel_response(self) -> None:
+        """
+        Stops the reply in progress when the user clicks the stop button,
+        including a tool call that is running.
+        """
+        task = self._reply_task
+        # Only cancel once: a second click must not interrupt the cleanup that
+        # the first one started (e.g. a command being killed).
+        if task is not None and not task.done() and not task.cancelling():
+            task.cancel()
+
+    async def _reply(self, message: Message, model_id: str, model_args) -> None:
+        context = {
+            "thread_id": self.chat.get_id(),
+            "username": message.sender
+        }
         try:
             system_prompt = self.get_system_prompt(model_id=model_id, message=message)
             agent = await self.get_agent(
                 model_id=model_id, model_args=model_args, system_prompt=system_prompt
             )
-
-            context = {
-                "thread_id": self.chat.get_id(),
-                "username": message.sender
-            }
+            await self._close_unfinished_tool_calls(agent, {"configurable": context})
 
             async def create_aiter():
                 # Tracks the assistant text already yielded, so we can emit only
@@ -408,42 +439,86 @@ class JupyternautPersona(BasePersona):
                     {"configurable": context},
                     version="v3"
                 )
-                async for event in stream:
-                    if event["method"] != "messages":
-                        continue
-                    data = event["params"]["data"][0]
-
-                    # Preferred shape: content-block-delta protocol dicts, which
-                    # already carry per-token deltas.
-                    if isinstance(data, dict):
-                        if data.get("event") != "content-block-delta":
+                # Leaving the block aborts the run, so a stop cancels the
+                # running nodes and tools on every Python version, rather than
+                # whenever the generator happens to be finalized.
+                async with stream:
+                    async for event in stream:
+                        if event["method"] != "messages":
                             continue
-                        block = data.get("delta") or {}
-                        if block.get("type") == "text-delta":
-                            yield block.get("text", "")
-                        elif block.get("type") == "reasoning-delta":
-                            yield block.get('reasoning', '')
-                        continue
+                        data = event["params"]["data"][0]
 
-                    # Fallback shape: the `messages` event carries a message
-                    # object (an `AIMessage`/`AIMessageChunk`) instead of a delta
-                    # dict. Yield only the portion of its text not already
-                    # emitted so the reply still streams to the chat.
-                    text = _extract_message_text(data)
-                    if text and text.startswith(emitted):
-                        yield text[len(emitted):]
-                        emitted = text
-                    elif text:
-                        # Not an extension of what we've emitted (e.g. a genuine
-                        # per-chunk delta rather than a snapshot): emit as-is.
-                        yield text
-                        emitted += text
+                        # Preferred shape: content-block-delta protocol dicts, which
+                        # already carry per-token deltas.
+                        if isinstance(data, dict):
+                            if data.get("event") != "content-block-delta":
+                                continue
+                            block = data.get("delta") or {}
+                            if block.get("type") == "text-delta":
+                                yield block.get("text", "")
+                            elif block.get("type") == "reasoning-delta":
+                                yield block.get('reasoning', '')
+                            continue
+
+                        # Fallback shape: the `messages` event carries a message
+                        # object (an `AIMessage`/`AIMessageChunk`) instead of a delta
+                        # dict. Yield only the portion of its text not already
+                        # emitted so the reply still streams to the chat.
+                        text = _extract_message_text(data)
+                        if text and text.startswith(emitted):
+                            yield text[len(emitted):]
+                            emitted = text
+                        elif text:
+                            # Not an extension of what we've emitted (e.g. a genuine
+                            # per-chunk delta rather than a snapshot): emit as-is.
+                            yield text
+                            emitted += text
 
             response_aiter = create_aiter()
             await self.stream_message(response_aiter)
         except Exception as e:
             self.log.exception("Error while processing message.")
             self.send_message(f"Error: {e}")
+
+    async def _close_unfinished_tool_calls(self, agent, config) -> None:
+        """
+        Gives every tool call of the previous turn a result in the conversation
+        memory, if that turn ended before its tools returned: stopped by the
+        user, or cut off by a server shutdown or crash. Model APIs such as
+        OpenAI's and Anthropic's reject a conversation with a tool call that has
+        no result, so without this every later message in the chat would fail.
+
+        A tool call that finished before the interruption (e.g. one of several
+        parallel calls) may have its result only in the step's pending writes,
+        which a state update discards, so its result is written again with the
+        others.
+        """
+        try:
+            state = await agent.aget_state(config)
+            messages = state.values.get("messages", [])
+            human = [i for i, m in enumerate(messages) if isinstance(m, HumanMessage)]
+            turn = messages[human[-1] + 1:] if human else messages
+            last = next(
+                (i for i in reversed(range(len(turn))) if isinstance(turn[i], AIMessage)), None
+            )
+            if last is None or not turn[last].tool_calls:
+                return
+            calls = turn[last].tool_calls
+            # Only results after that message: some providers reuse tool call ids
+            # across steps (call_0 in every response).
+            results = {m.tool_call_id: m for m in turn[last + 1:] if isinstance(m, ToolMessage)}
+            closed = [
+                results.get(call["id"])
+                or ToolMessage(
+                    content="This tool call did not finish: the response was stopped or interrupted.",
+                    tool_call_id=call["id"],
+                    name=call["name"],
+                )
+                for call in calls
+            ]
+            await agent.aupdate_state(config, {"messages": closed}, as_node="tools")
+        except Exception:
+            self.log.exception("Failed to close the unfinished tool calls in memory.")
 
     def get_system_prompt(
         self, model_id: str, message: Message
@@ -464,6 +539,14 @@ class JupyternautPersona(BasePersona):
         return JUPYTERNAUT_SYSTEM_PROMPT_TEMPLATE.render(**system_msg_args)
 
     async def shutdown(self):
+        # Stop a reply that is still running (server shutdown, chat closed,
+        # `/refresh-personas`), so that its tool calls and commands do not outlive
+        # the persona.
+        task = self._reply_task
+        if task is not None and not task.done():
+            if not task.cancelling():
+                task.cancel()
+            await asyncio.wait({task}, timeout=5)
         # Only the SQLite-backed checkpointer holds an open connection that needs
         # to be closed; the in-memory fallback does not.
         memory_store = getattr(self, "_memory_store", None)
