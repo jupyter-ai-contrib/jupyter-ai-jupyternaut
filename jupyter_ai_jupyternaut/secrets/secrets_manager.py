@@ -7,6 +7,7 @@ from io import StringIO
 from typing import TYPE_CHECKING
 
 from dotenv import load_dotenv
+from jupyter_core.utils import ensure_async
 from tornado.web import HTTPError
 from traitlets.config import LoggingConfigurable
 
@@ -17,7 +18,7 @@ if TYPE_CHECKING:
     import logging
     from typing import Any
 
-    from jupyter_server.services.contents.filemanager import AsyncFileContentsManager
+    from jupyter_server.services.contents.manager import AsyncContentsManager, ContentsManager
 
     from ..extension_app import JupyternautExtension
 
@@ -84,12 +85,13 @@ class EnvSecretsManager(LoggingConfigurable):
     """
 
     @property
-    def contents_manager(self) -> AsyncFileContentsManager:
+    def contents_manager(self) -> ContentsManager | AsyncContentsManager:
         assert self.parent.serverapp
-        # By default, `serverapp.contents_manager` is typed as `ContentsManager |
-        # None`. However, a custom implementation may provide async methods, so
-        # we cast it as the async version of the default `FileContentsManager`.
-        return self.parent.serverapp.contents_manager # type:ignore[return-value]
+        # Jupyter Server supports both synchronous and asynchronous contents
+        # managers. Use ensure_async on their get/save results at call sites.
+        manager = self.parent.serverapp.contents_manager
+        assert manager is not None
+        return manager
 
     @property
     def event_loop(self) -> asyncio.AbstractEventLoop:
@@ -118,7 +120,9 @@ class EnvSecretsManager(LoggingConfigurable):
             # Fetch file content and its last modified timestamp
             try:
                 async with self._dotenv_lock:
-                    dotenv_file = await self.contents_manager.get(".env", content=True)
+                    dotenv_file = await ensure_async(
+                        self.contents_manager.get(".env", content=True)
+                    )
                 dotenv_content = dotenv_file.get("content")
                 assert isinstance(dotenv_content, str)
             except HTTPError as e:
@@ -197,7 +201,9 @@ class EnvSecretsManager(LoggingConfigurable):
         # Fetch `.gitignore` file.
         gitignore_file: dict[str, Any] | None = None
         try:
-            gitignore_file = await self.contents_manager.get(".gitignore", content=True)
+            gitignore_file = await ensure_async(
+                self.contents_manager.get(".gitignore", content=True)
+            )
         except HTTPError as e:
             # Continue if file does not exist, otherwise re-raise
             if e.status_code == 404:
@@ -218,14 +224,16 @@ class EnvSecretsManager(LoggingConfigurable):
         new_lines = "# Ignore secrets in '.env'\n.env\n"
         new_content = old_content + "\n" + new_lines if old_content else new_lines
         try:
-            gitignore_file = await self.contents_manager.save(
-                {
-                    "type": "file",
-                    "format": "text",
-                    "mimetype": "text/plain",
-                    "content": new_content,
-                },
-                ".gitignore",
+            gitignore_file = await ensure_async(
+                self.contents_manager.save(
+                    {
+                        "type": "file",
+                        "format": "text",
+                        "mimetype": "text/plain",
+                        "content": new_content,
+                    },
+                    ".gitignore",
+                )
             )
         except Exception:
             self.log.exception("Unknown exception raised when updating `.gitignore`:")
@@ -317,7 +325,9 @@ class EnvSecretsManager(LoggingConfigurable):
             # `dotenv_content` and its parsed value as a dict in `dotenv_env`.
             dotenv_content: str = ""
             try:
-                dotenv_file = await self.contents_manager.get(".env", content=True)
+                dotenv_file = await ensure_async(
+                    self.contents_manager.get(".env", content=True)
+                )
                 if "content" in dotenv_file:
                     dotenv_content = dotenv_file["content"]
                     assert isinstance(dotenv_content, str)
@@ -342,14 +352,16 @@ class EnvSecretsManager(LoggingConfigurable):
 
             # Save new content
             try:
-                dotenv_file = await self.contents_manager.save(
-                    {
-                        "type": "file",
-                        "format": "text",
-                        "mimetype": "text/plain",
-                        "content": new_dotenv_content,
-                    },
-                    ".env",
+                dotenv_file = await ensure_async(
+                    self.contents_manager.save(
+                        {
+                            "type": "file",
+                            "format": "text",
+                            "mimetype": "text/plain",
+                            "content": new_dotenv_content,
+                        },
+                        ".env",
+                    )
                 )
                 last_modified = dotenv_file.get("last_modified")
                 assert isinstance(last_modified, datetime)
