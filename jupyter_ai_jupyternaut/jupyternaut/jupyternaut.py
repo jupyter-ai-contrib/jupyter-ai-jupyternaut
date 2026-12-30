@@ -214,7 +214,9 @@ class JupyternautPersona(BasePersona):
           travel in message metadata).
         - The built-in default entry (`DEFAULT_MODEL_ID`) or `None` resolves to
           the configured default model (`model_provider_id`, seeded from the
-          `initial_language_model` traitlet) and its saved `fields` parameters.
+          `initial_language_model` traitlet). If the configured ID is a custom
+          model, use that model's own parameters; otherwise use its saved
+          `fields` parameters. A deleted custom default behaves as unconfigured.
         - A stale custom-model ID (has the ``custom-`` prefix but isn't in
           config — e.g. the custom model was deleted) falls back to the
           configured default.
@@ -239,6 +241,11 @@ class JupyternautPersona(BasePersona):
                 return selected, dict(params)
 
         default_model_id = self.config_manager.chat_model
+        if default_model_id and default_model_id.startswith("custom-"):
+            custom_model = self.config_manager.get_custom_model(default_model_id)
+            if custom_model is None:
+                return None, {}
+            return custom_model.model_id, dict(custom_model.params)
         return default_model_id, dict(self.config_manager.chat_model_args)
 
     def _read_config_fields(self) -> dict[str, dict[str, Any]]:

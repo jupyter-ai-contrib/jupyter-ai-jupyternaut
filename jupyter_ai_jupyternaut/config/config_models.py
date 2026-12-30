@@ -67,7 +67,9 @@ class JaiConfig(BaseModel):
     settings UI. It is retained in the schema for back-compat (old config files
     must still load) and as the source for the built-in "default" model option:
     when set (e.g. via the ``initial_language_model`` traitlet), the default
-    model option resolves to this value.
+    model option resolves to this value. It may be a LiteLLM model ID or a
+    generated custom-model ID (in which case the custom model's parameters
+    are used).
     """
 
     custom_models: list[CustomModel] = []
