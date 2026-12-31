@@ -213,11 +213,38 @@ def test_resolve_configured_custom_default(config_path, selected, from_defaults)
     )
 
 
-def test_resolve_missing_custom_default_does_not_call_provider(config_path):
-    """Deleting the default custom model leaves no valid configured model."""
-    _write_config(config_path, {"model_provider_id": "custom-stale/model"})
+@pytest.mark.parametrize("selected", [None, DEFAULT_MODEL_ID])
+def test_resolve_missing_custom_default_does_not_call_provider(config_path, selected):
+    """Deleting a generated custom default leaves no valid configured model."""
+    custom_id = generate_custom_model_id("openai/model")
+    _write_config(config_path, {"model_provider_id": custom_id})
     cm = _manager(config_path)
-    assert _persona(cm, None)._resolve_model() == (None, {})
+    assert _persona(cm, selected)._resolve_model() == (None, {})
+
+
+@pytest.mark.parametrize("selected", [None, DEFAULT_MODEL_ID])
+@pytest.mark.parametrize(
+    "model_id",
+    [
+        "custom-gpt",
+        "custom-provider/model",
+        "custom-12345678-1234-1234-1234-123456789abc",
+    ],
+)
+def test_resolve_legacy_provider_default_with_custom_prefix(config_path, selected, model_id):
+    """An ordinary model ID sharing the prefix must retain its saved parameters."""
+    params = {
+        "custom_llm_provider": "openai",
+        "api_base": "http://127.0.0.1:1/v1",
+        "temperature": 0.3,
+    }
+    _write_config(config_path, {"model_provider_id": model_id, "fields": {model_id: params}})
+    cm = _manager(config_path)
+    resolved_model, resolved_params = _persona(cm, selected)._resolve_model()
+    assert resolved_model == model_id
+    assert resolved_params == params
+    resolved_params["temperature"] = 0.7
+    assert cm.chat_model_args == params
 
 
 def test_resolve_returns_none_when_nothing_configured(config_path):

@@ -16,6 +16,19 @@ def generate_custom_model_id(model_id: str) -> str:
     return f"custom-{uuid.uuid4()}/{model_id}"
 
 
+def is_generated_custom_model_id(model_id: str) -> bool:
+    """Return whether an ID has the reserved schema used by the generator."""
+    if not model_id.startswith("custom-"):
+        return False
+    identifier, separator, _ = model_id[len("custom-"):].partition("/")
+    if not separator:
+        return False
+    try:
+        return str(uuid.UUID(identifier)) == identifier
+    except ValueError:
+        return False
+
+
 class CustomModel(BaseModel):
     """
     A user-defined custom model, configured in the Jupyternaut settings view

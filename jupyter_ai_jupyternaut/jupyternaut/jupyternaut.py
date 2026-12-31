@@ -21,6 +21,7 @@ from langchain_mcp_adapters.sessions import (
   StdioConnection,
 )
 
+from ..config.config_models import is_generated_custom_model_id
 from .chat_models import ChatLiteLLM
 from .prompt_template import (
     JUPYTERNAUT_SYSTEM_PROMPT_TEMPLATE,
@@ -216,7 +217,9 @@ class JupyternautPersona(BasePersona):
           the configured default model (`model_provider_id`, seeded from the
           `initial_language_model` traitlet). If the configured ID is a custom
           model, use that model's own parameters; otherwise use its saved
-          `fields` parameters. A deleted custom default behaves as unconfigured.
+          `fields` parameters. A deleted generated custom default behaves as
+          unconfigured; an ordinary model ID that merely starts with
+          "custom-" is still a valid provider model ID.
         - A stale custom-model ID (has the ``custom-`` prefix but isn't in
           config — e.g. the custom model was deleted) falls back to the
           configured default.
@@ -243,9 +246,10 @@ class JupyternautPersona(BasePersona):
         default_model_id = self.config_manager.chat_model
         if default_model_id and default_model_id.startswith("custom-"):
             custom_model = self.config_manager.get_custom_model(default_model_id)
-            if custom_model is None:
+            if custom_model is not None:
+                return custom_model.model_id, dict(custom_model.params)
+            if is_generated_custom_model_id(default_model_id):
                 return None, {}
-            return custom_model.model_id, dict(custom_model.params)
         return default_model_id, dict(self.config_manager.chat_model_args)
 
     def _read_config_fields(self) -> dict[str, dict[str, Any]]:
