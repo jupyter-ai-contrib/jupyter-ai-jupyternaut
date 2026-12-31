@@ -173,6 +173,80 @@ def test_resolve_falls_back_to_configured_default(config_path, selected):
     assert params == {"temperature": 0.3}
 
 
+@pytest.mark.parametrize("selected", [None, DEFAULT_MODEL_ID, "custom-stale/openai/gone"])
+@pytest.mark.parametrize("from_defaults", [False, True])
+def test_resolve_configured_custom_default(config_path, selected, from_defaults):
+    """The default selection resolves the configured custom model ID, not a provider ID."""
+    primary = CustomModel(
+        name="Local",
+        model_id="openai/local-model",
+        params={"api_base": "http://localhost:8080/v1", "temperature": 0.3},
+    )
+    alternative = CustomModel(
+        name="Alternative",
+        model_id=primary.model_id,
+        params={"api_base": "http://localhost:9090/v1"},
+    )
+    _write_config(
+        config_path,
+        {
+            "model_provider_id": None if from_defaults else primary.id,
+            "custom_models": [primary.model_dump(), alternative.model_dump()],
+            "fields": {primary.model_id: {"temperature": 0.9}},
+        },
+    )
+    cm = ConfigManager(
+        log=logging.getLogger("test"),
+        defaults={"model_provider_id": primary.id} if from_defaults else {},
+        config_path=config_path,
+    )
+
+    model_id, params = _persona(cm, selected)._resolve_model()
+    assert model_id == primary.model_id
+    assert params == primary.params
+    params["temperature"] = 0.7
+    assert cm.get_custom_model(primary.id).params == primary.params
+    # An explicit selection still takes precedence over the configured default.
+    assert _persona(cm, alternative.id)._resolve_model() == (
+        alternative.model_id,
+        alternative.params,
+    )
+
+
+@pytest.mark.parametrize("selected", [None, DEFAULT_MODEL_ID])
+def test_resolve_missing_custom_default_does_not_call_provider(config_path, selected):
+    """Deleting a generated custom default leaves no valid configured model."""
+    custom_id = generate_custom_model_id("openai/model")
+    _write_config(config_path, {"model_provider_id": custom_id})
+    cm = _manager(config_path)
+    assert _persona(cm, selected)._resolve_model() == (None, {})
+
+
+@pytest.mark.parametrize("selected", [None, DEFAULT_MODEL_ID])
+@pytest.mark.parametrize(
+    "model_id",
+    [
+        "custom-gpt",
+        "custom-provider/model",
+        "custom-12345678-1234-1234-1234-123456789abc",
+    ],
+)
+def test_resolve_legacy_provider_default_with_custom_prefix(config_path, selected, model_id):
+    """An ordinary model ID sharing the prefix must retain its saved parameters."""
+    params = {
+        "custom_llm_provider": "openai",
+        "api_base": "http://127.0.0.1:1/v1",
+        "temperature": 0.3,
+    }
+    _write_config(config_path, {"model_provider_id": model_id, "fields": {model_id: params}})
+    cm = _manager(config_path)
+    resolved_model, resolved_params = _persona(cm, selected)._resolve_model()
+    assert resolved_model == model_id
+    assert resolved_params == params
+    resolved_params["temperature"] = 0.7
+    assert cm.chat_model_args == params
+
+
 def test_resolve_returns_none_when_nothing_configured(config_path):
     _write_config(config_path, {})
     cm = _manager(config_path)
